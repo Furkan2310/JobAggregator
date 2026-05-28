@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { offersApi, savedApi } from '@/lib/api'
 import Navbar from '@/components/Navbar/Navbar'
@@ -45,7 +45,7 @@ const fetchCityImage = async (formattedPlaces) => {
   }
 }
 
-export default function ExplorerPage() {
+function ExplorerContent() {
   const searchParams = useSearchParams()
   const [offers, setOffers] = useState([])
   const [recommended, setRecommended] = useState([])
@@ -56,7 +56,6 @@ export default function ExplorerPage() {
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const [cityImages, setCityImages] = useState({})
-
   const [filters, setFilters] = useState({
     q: searchParams.get('q') || '',
     location: searchParams.get('location') || '',
@@ -80,7 +79,6 @@ export default function ExplorerPage() {
     });
   }, [searchParams]);
 
-  // Charge les images de ville pour les offres recommandées
   useEffect(() => {
     if (recommended.length === 0) return
     const load = async () => {
@@ -169,7 +167,6 @@ export default function ExplorerPage() {
       <Navbar />
 
       <div className={styles.content}>
-        {/* Offres recommandées */}
         {recommended.length > 0 && (
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
@@ -243,7 +240,6 @@ export default function ExplorerPage() {
           </section>
         )}
 
-        {/* Toutes les offres */}
         <section className={styles.section}>
           <div className={styles.allHeader}>
             <div>
@@ -258,7 +254,6 @@ export default function ExplorerPage() {
             </div>
           </div>
 
-          {/* Barre de recherche + filtres */}
           <div className={styles.filterBox}>
             <div className={styles.searchRow}>
               <div className={styles.searchWrap}>
@@ -343,7 +338,6 @@ export default function ExplorerPage() {
             )}
           </div>
 
-          {/* Liste des offres */}
           {loading ? (
             <div className={styles.loadingList}>
               {[...Array(4)].map((_, i) => (
@@ -372,7 +366,6 @@ export default function ExplorerPage() {
             </div>
           )}
 
-          {/* Pagination */}
           {total > 20 && (
             <div className={styles.pagination}>
               <button
@@ -399,5 +392,13 @@ export default function ExplorerPage() {
 
       <Chatbot />
     </main>
+  )
+}
+
+export default function ExplorerPage() {
+  return (
+    <Suspense fallback={<div>Chargement...</div>}>
+      <ExplorerContent />
+    </Suspense>
   )
 }
